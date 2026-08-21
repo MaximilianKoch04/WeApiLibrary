@@ -8,5 +8,9 @@ namespace primerWeb.Entities
 
         [Required]
         public required string Nombre {get;set;}
+
+        public List<Libro> Libros {get;set;} = new List<Libro>();
+
+        
     }
 }

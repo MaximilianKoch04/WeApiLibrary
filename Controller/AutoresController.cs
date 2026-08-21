@@ -33,15 +33,17 @@ public class AutoresController : ControllerBase
         return autor;
     }
 
-    [HttpPut("{id:int}")]
-    public async Task<ActionResult> Put(int id, Autor autor)
+    [HttpPut("{id:int}")] //Atiende a solicitudes Put es la ruta seccion/autores/id
+    public async Task<ActionResult> Put(int id, Autor autor) //Recibe el id de la URL y el objeto Autor que viene en el body de la solicitud
     {
+        //1. Validar que el id de la URL sea igual al id del objeto que viene en el body.
         if (id != autor.Id)
         {
             return BadRequest("Los id deben coincidir");
         }
+
         context.Update(autor);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(); // envia sentencias sql a la bd de manera asincrona
         return Ok(autor);
     }
 
@@ -55,6 +57,22 @@ public class AutoresController : ControllerBase
         context.Add(autor); 
         await context.SaveChangesAsync();
         return Ok();
+    } 
+
+
+    [HttpDelete("{id:int}")]
+    public async Task<ActionResult> Delete(int id)
+    {
+        var existe = await context.Autores.Where(x => x.Id == id).ExecuteDeleteAsync();
+
+        if (existe == 0)
+        {
+            return NotFound();
+        }
+
+        return Ok();    
+
     }
+    
 }
 
