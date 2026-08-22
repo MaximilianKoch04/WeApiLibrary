@@ -23,7 +23,9 @@ using Microsoft.EntityFrameworkCore;
     [HttpGet ("{id:int}")]
     public async Task<ActionResult<Libro>> Get (int id)
     {   
-        var libro = await context.Libros.FirstOrDefaultAsync(x => x.Id == id);
+        var libro = await context.Libros.
+        Include(x => x.Autor).
+        FirstOrDefaultAsync(x => x.Id == id);
         if (libro is null)
         {
             return NotFound();
@@ -39,6 +41,11 @@ using Microsoft.EntityFrameworkCore;
         {
             return BadRequest("Los id deben coincidir");
         }
+        var existeAutor = await context.Autores.AnyAsync(x => x.Id == libro.AutorId);
+        if (!existeAutor)
+        {
+            return BadRequest("El autor no existe");
+        }
 
         context.Update(libro);
         await context.SaveChangesAsync(); 
@@ -49,6 +56,11 @@ using Microsoft.EntityFrameworkCore;
 
     public async Task<IActionResult> Post(Libro libro)
     {
+        var existeAutor = await context.Autores.AnyAsync(x => x.Id == libro.AutorId);
+        if (!existeAutor)
+        {
+            return BadRequest("El autor no existe");
+        }
         context.Add(libro); 
         await context.SaveChangesAsync();
         return Ok();
